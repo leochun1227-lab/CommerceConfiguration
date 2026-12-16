@@ -195,6 +195,7 @@ mark{background:#fef08a;padding:0 1px;border-radius:2px}
       <input class="in" type="date" id="fFrom" data-i18n-title="首张销售单 从"><input class="in" type="date" id="fTo" data-i18n-title="首张销售单 到">
       <button class="btn" id="reset" data-i18n="清空"></button>
       <button class="btn pri" id="xlsx" data-i18n="导出 Excel"></button>
+      <button class="btn" id="zhManage">CPQ 翻译管理</button>
       <button class="btn" id="xlsxCfg" data-i18n-title="每台车的完整 CPQ 配置、floor plan 和 spec sheet 链接（最多 500 台）" data-i18n="导出 Excel（含配置）"></button>
       <button class="btn" id="csv">CSV</button>
       <span class="count" id="count"></span>
@@ -234,7 +235,7 @@ mark{background:#fef08a;padding:0 1px;border-radius:2px}
         <button class="btn" id="bomNone" data-i18n="清空勾选"></button>
         <label style="display:flex;gap:6px;align-items:center;color:var(--muted);cursor:pointer"><input type="checkbox" id="bomOnlySel"><span data-i18n="只看已勾选"></span></label>
         <button class="btn" id="bomXlsx" data-i18n="导出列表 Excel"></button>
-        <button class="btn" id="bomReload" data-i18n-title="重新读取 SAP 订单状态" data-i18n="刷新"></button>
+        <button class="btn" id="zhBomManage">CPQ 翻译管理</button> <button class="btn" id="bomReload" data-i18n-title="重新读取 SAP 订单状态" data-i18n="刷新"></button>
         <span class="count" id="bomCount"></span>
       </div>
       <div class="tbl-wrap" style="max-height:440px"><table id="bomTbl"><thead></thead><tbody></tbody></table></div>
@@ -1497,7 +1498,8 @@ async function openVehicle(key) {
   const cfgFrom = (v.orders || []).find(o => o.type === "SO" && o.status !== "CANCELLED") || (v.orders || [])[0];
   let html = `<div class="kv">${kv.map(([l, x]) => `<div><label>${l}</label><span>${x}</span></div>`).join("")}</div>
     <div class="links"><a class="${v.floorPlan ? "" : "off"}" href="${esc(v.floorPlan || "#")}" target="_blank" rel="noopener">Floor plan ↗</a>
-    <a class="${v.specSheet ? "" : "off"}" href="${esc(v.specSheet || "#")}" target="_blank" rel="noopener">Spec sheet ↗</a></div>
+    <a class="${v.specSheet ? "" : "off"}" href="${esc(v.specSheet || "#")}" target="_blank" rel="noopener">Spec sheet ↗</a>
+    ${GROUPS ? '<button class="btn" id="zhCN">中文配置单</button><button class="btn" id="zhBoth">中英对照配置单</button>' : ""}</div>
     <div class="sec">${L("订单记录")} <span class="pill p-gr">${(v.orders || []).length}</span></div>
     <div class="tbl-wrap"><table><thead><tr><th>${L("订单号")}</th><th>${L("类型")}</th><th>${L("状态")}</th><th>${L("下单")}</th><th>${L("账号")}</th><th>${L("经销商")}</th><th class="num">${L("金额")}</th><th>ERP</th></tr></thead><tbody>
     ${(v.orders || []).slice().reverse().map(o => `<tr style="cursor:default"><td class="mono">${esc(o.code)}</td><td>${o.type === "SO" ? `<span class="pill p-in">${L("销售单")}</span>` : o.type === "PO" ? `<span class="pill p-gr">${L("采购单")}</span>` : esc(o.type)}</td>
@@ -1512,6 +1514,9 @@ async function openVehicle(key) {
   }
   $("#db").innerHTML = html;
   if (GROUPS) {
+    const sheetInfo = {chassis:v.chassis || r?.chassis || key, model:v.model || r?.model || cfg.productCode, so:v.so, updated:v.updated};
+    $("#zhCN").onclick = () => window.cpqSheet(sheetInfo,GROUPS,false);
+    $("#zhBoth").onclick = () => window.cpqSheet(sheetInfo,GROUPS,true);
     const draw = q => {
       q = (q || "").toLowerCase();
       const hl = s => { s = esc(s); if (!q) return s; const i = s.toLowerCase().indexOf(q); return i < 0 ? s : s.slice(0, i) + "<mark>" + s.slice(i, i + q.length) + "</mark>" + s.slice(i + q.length); };
@@ -1731,8 +1736,11 @@ $("#bomFile").onchange = async e => {
       sheets[name] = X.utils.sheet_to_json(ws, {header: 1, raw: true, defval: null, blankrows: true, range});
     });
     const sb = SoBom.parseSuperBomSheets(sheets, {fileName: file.name});
+    const oldSuper = BOM.superBom || lsGet(LS_SUPER)?.superBom;
+    const oldName = BOM.superInfo?.fileName || lsGet(LS_SUPER)?.fileName;
     BOM.superBom = sb; BOM.superInfo = {fileName: file.name, at: new Date().toISOString()}; BOM.outcomes = null;
     if (!lsSet(LS_SUPER, {fileName: file.name, at: BOM.superInfo.at, superBom: sb})) alert(L("SuperBOM 已载入，但浏览器不让保存，下次打开页面要重新选一次。"));
+    else window.cpqVersion?.(oldSuper,oldName,sb,file.name);
   } catch (err) {
     alert(L("这个文件读不了：") + (/not a SuperBOM|Old Standard CRM BOM/.test(err.message) ? L("它不是 SuperBOM（CRM_BOM）的 Excel，里面没有 CRM Option BOM、Consumable BOM 和各车型的 Base BOM。") : err.message));
   }
@@ -1915,5 +1923,7 @@ function bomDownload(merged) {
 applyStatic();
 boot().then(() => { const h = location.hash.slice(1); if (["orders", "cfg", "changes", "bom"].includes(h)) go(h); });
 </script>
+<script src="cpq-catalog.js"></script>
+<script src="cpq-zh.js"></script>
 </body>
 </html>
