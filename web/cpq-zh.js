@@ -208,7 +208,7 @@
         const d=entry(a,saved&&match.flag!=="代码冲突"?{[key(a)]:saved}:{});
         if(d.approved&&d.hide){hidden++;continue}
         if(!d.approved)pending++;
-        const pair=(zh,en)=>zh?zh+((bilingual||!d.approved)?" / "+en:""):en;
+        const pair=(zh,en)=>zh?zh+(bilingual?" / "+en:""):"待翻译 · "+en;
         const nextHeading=pair(d.group,g);
         if(body&&heading!==nextHeading){parts.push("<h3>"+esc(heading)+"</h3><table><tbody>"+body+"</tbody></table>");body=""}
         heading=nextHeading;
@@ -219,13 +219,13 @@
       if(body)parts.push("<h3>"+esc(heading)+"</h3><table><tbody>"+body+"</tbody></table>");
     }
     if(!rows.length)throw Error("没有可显示的配置");
-    show(v.chassis+(bilingual?" · 中英对照配置单":" · 中文配置单"),btn("xls","导出 Excel")+btn("print","打印 / 存为 PDF"),
-      '<p>'+esc(v.model)+"　销售单 "+esc(v.so)+"　更新 "+esc(fmtDT(v.updated))+"　"+rows.length+" 项 · 已隐藏 "+hidden+' 项</p><p class=warn>CPQ 配置快照 · 非 Commerce 原件'+(pending?" · 草稿，"+pending+" 项待复核，请以英文为准":"")+'</p>'+parts.join(""));
+    show(v.chassis+(bilingual?" · 中英对照配置单":" · 中文配置单"),btn("xls","导出 Excel（Commerce 样式）")+btn("print","打印 / 存为 PDF"),
+      '<p>'+esc(v.model)+"　销售单 "+esc(v.so)+"　更新 "+esc(fmtDT(v.updated))+"　"+rows.length+" 项 · 已隐藏 "+hidden+' 项</p><p class=warn>根据 CPQ 生成 · Excel 使用 Commerce 版式，非标项请核对原件'+(pending?" · 草稿，"+pending+" 项待复核，请以英文为准":"")+'</p>'+parts.join(""));
     el("print").onclick=()=>window.print();
     el("xls").onclick=safe(()=>{
       const link=document.createElement("a");
       link.download=v.chassis+"-Spec"+(bilingual?"-中英":"-中文")+(pending?"-草稿":"")+".xlsx";
-      link.href=URL.createObjectURL(new Blob([cpqWorkbook(rows,bilingual,hidden)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+      link.href=URL.createObjectURL(new Blob([cpqWorkbook(rows,bilingual,hidden,v)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
       link.click();setTimeout(()=>URL.revokeObjectURL(link.href),10000);
     });
   });
