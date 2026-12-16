@@ -37,7 +37,8 @@ const CpqDrafts = {
     "Interior Colour Theme": {
       "name": "内饰主题",
       "values": {
-        "Snowy Colour Theme 8 Leather (Green Slate)": "Snowy 8 号真皮内饰主题（Green Slate）"
+        "Snowy Colour Theme 8 Leather (Green Slate)": "Snowy 8 号真皮内饰主题（Green Slate）",
+        "Luxury Colour Theme 2 Leather A": "Luxury 2 号内饰主题，真皮 A 款"
       }
     },
     "Interior Colour Pack": {
@@ -61,25 +62,29 @@ const CpqDrafts = {
     "Deck": {
       "name": "底盘主梁",
       "values": {
-        "6\" (50x150) Raptor Coating Black Deck": "6 英寸（50×150）黑色底盘主梁，Raptor 涂层"
+        "6\" (50x150) Raptor Coating Black Deck": "6 英寸（50×150）黑色底盘主梁，Raptor 涂层",
+        "4\" (50x100) Al-Gal Silver Deck": "4 英寸（50×100）Al-Gal 银色底盘主梁"
       }
     },
     "Raiser to Chassis": {
       "name": "底盘加高",
       "values": {
-        "NO Raiser": "不加高"
+        "NO Raiser": "不加高",
+        "4\" (50x100) Raiser": "4 英寸（50×100）底盘加高梁"
       }
     },
     "A-Frame": {
       "name": "牵引架",
       "values": {
-        "6\" (50x150) Drop & Extended 300mm A-Frame": "6 英寸（50×150）下沉式牵引架，加长 300 mm"
+        "6\" (50x150) Drop & Extended 300mm A-Frame": "6 英寸（50×150）下沉式牵引架，加长 300 mm",
+        "6\" (50x150) Extended 450mm A-Frame": "6 英寸（50×150）牵引架，加长 450 mm"
       }
     },
     "A-Frame Tray": {
       "name": "牵引架托盘",
       "values": {
-        "A-Frame Tray Extended 300mm": "牵引架托盘加长 300 mm"
+        "A-Frame Tray Extended 300mm": "牵引架托盘加长 300 mm",
+        "NO A-Frame Tray": "不配牵引架托盘"
       }
     },
     "Hitch": {
@@ -91,19 +96,22 @@ const CpqDrafts = {
     "Bumper Bar": {
       "name": "后保险杠",
       "values": {
-        "Pole Box with Platform Bumper Bar": "带平台和杆件收纳箱的后保险杠"
+        "Pole Box with Platform Bumper Bar": "带平台和杆件收纳箱的后保险杠",
+        "Flat 2 Arms Bumper Bar": "双支臂平直式后保险杠"
       }
     },
     "Spare Wheels": {
       "name": "备胎",
       "values": {
-        "1 x Spare Wheel mounted on Bumper Bar": "后保险杠安装 1 个备胎"
+        "1 x Spare Wheel mounted on Bumper Bar": "后保险杠安装 1 个备胎",
+        "1 x Spare Wheel mounted on Rear Wall": "后墙安装 1 个备胎"
       }
     },
     "Suspension & Rating": {
       "name": "悬挂及额定载荷",
       "values": {
-        "SR-Xplore Symmetrical Coil 3500KG (Tandem axle) 1505MM Suspension": "SR-Xplore 对称式螺旋弹簧悬挂，双轴，3500 kg，1505 mm"
+        "SR-Xplore Symmetrical Coil 3500KG (Tandem axle) 1505MM Suspension": "SR-Xplore 对称式螺旋弹簧悬挂，双轴，3500 kg，1505 mm",
+        "LT Offroad Coil 2700KG (Single axle) Suspension": "LT 越野螺旋弹簧悬挂，单轴，2700 kg"
       }
     },
     "Brakes": {
@@ -115,49 +123,57 @@ const CpqDrafts = {
     "ESC": {
       "name": "电子稳定控制",
       "values": {
-        "Sway Command": "Sway Command 防摇摆系统"
+        "Sway Command": "Sway Command 防摇摆系统",
+        "NO ESC": "不配电子稳定控制系统（ESC）"
       }
     },
     "Wheels": {
       "name": "轮毂及轮胎",
       "values": {
-        "16\" Alloy Black Rim, Goodride 265/75 R16 MT Tyre (Tandem Axle) Wheels": "16 英寸黑色合金轮毂，Goodride 265/75 R16 MT 轮胎（双轴）"
+        "16\" Alloy Black Rim, Goodride 265/75 R16 MT Tyre (Tandem Axle) Wheels": "16 英寸黑色合金轮毂，Goodride 265/75 R16 MT 轮胎（双轴）",
+        "16\" Alloy Black Rim, Goodride 245/75 R16 AT Tyre (Single Axle) Wheels": "16 英寸黑色合金轮毂，Goodride 245/75 R16 AT 轮胎（单轴）"
       }
     },
     "Gas Bottles": {
       "name": "燃气瓶",
       "values": {
-        "2 x 9kg Gas Bottle with Holder": "2 个 9 kg 燃气瓶，带支架"
+        "2 x 9kg Gas Bottle with Holder": "2 个 9 kg 燃气瓶，带支架",
+        "1 x 9kg Gas Bottle with Holder": "1 个 9 kg 燃气瓶，带支架"
       }
     },
     "Fresh Water Tanks with Gauge & Filler": {
       "name": "清水箱、液位计及加水口",
       "values": {
-        "2 x Fresh Water Tank with Gauge & Filler": "2 个清水箱，带液位计和加水口"
+        "2 x Fresh Water Tank with Gauge & Filler": "2 个清水箱，带液位计和加水口",
+        "1 x 80L and 1 x 120L Fresh Water Tank with Gauge & Filler": "80 L 和 120 L 清水箱各 1 个，带液位计和加水口"
       }
     },
     "Grey Water Tanks with Gauge": {
       "name": "灰水箱及液位计",
       "values": {
-        "1 x Grey Water Tank with Gauge": "1 个灰水箱，带液位计"
+        "1 x Grey Water Tank with Gauge": "1 个灰水箱，带液位计",
+        "1 x 80L Grey Water Tank with Gauge": "1 个 80 L 灰水箱，带液位计"
       }
     },
     "Jerry Can Holders": {
       "name": "便携油桶架",
       "values": {
-        "2 x Jerry Can Holder Mounted on Bumper Bar": "后保险杠安装 2 个油桶架"
+        "2 x Jerry Can Holder Mounted on Bumper Bar": "后保险杠安装 2 个油桶架",
+        "NO Jerry Can Holder": "不配便携油桶架"
       }
     },
     "Step": {
       "name": "踏步",
       "values": {
-        "Double Manual Step": "双级手动踏步"
+        "Double Manual Step": "双级手动踏步",
+        "Single Manual Step": "单级手动踏步"
       }
     },
     "Battery Holders": {
       "name": "电池托架",
       "values": {
-        "NO Battery Holder": "未配备电池托架"
+        "NO Battery Holder": "未配备电池托架",
+        "1 x Battery Holder on Chassis": "底盘安装 1 个电池托架"
       }
     },
     "Srcub Bars": {
@@ -187,37 +203,43 @@ const CpqDrafts = {
     "Recovery Point": {
       "name": "救援拖拽点",
       "values": {
-        "Recovery Point": "配备救援拖拽点"
+        "Recovery Point": "配备救援拖拽点",
+        "NO Recovery Point": "不设救援拖拽点"
       }
     },
     "Brush Strip": {
       "name": "毛刷条",
       "values": {
-        "Brush Strip": "配备毛刷条"
+        "Brush Strip": "配备毛刷条",
+        "NO Brush Strip": "不配毛刷条"
       }
     },
     "Corner Steady": {
       "name": "四角支腿",
       "values": {
-        "Long Corner Steady Black": "黑色加长型四角支腿"
+        "Long Corner Steady Black": "黑色加长型四角支腿",
+        "Long Corner Steady Silver": "银色加长型四角支腿"
       }
     },
     "Windows": {
       "name": "车窗",
       "values": {
-        "Aluminium with Blind & Flyscreen Flat Window": "铝框平窗，带遮光帘及纱窗"
+        "Aluminium with Blind & Flyscreen Flat Window": "铝框平窗，带遮光帘及纱窗",
+        "Aluminium with Blind & Flyscreen Curved Window": "铝框弧形车窗，带遮光帘和纱窗"
       }
     },
     "Front Window": {
       "name": "前窗",
       "values": {
-        "NO Front Window": "未配备前窗"
+        "NO Front Window": "未配备前窗",
+        "2 x 500W x 450H Front Window with Moulding Protector Black": "2 扇前窗，宽 500 × 高 450，带黑色成型防护罩"
       }
     },
     "Lounge Window": {
       "name": "客厅车窗",
       "values": {
-        "1100W x 450H Lounge Window": "宽 1100 × 高 450"
+        "1100W x 450H Lounge Window": "宽 1100 × 高 450",
+        "900W x 450H Lounge Window": "客厅车窗，宽 900 × 高 450"
       }
     },
     "Main Door": {
@@ -235,7 +257,8 @@ const CpqDrafts = {
     "Cladding": {
       "name": "外墙板",
       "values": {
-        "Army Green Fiberglass Cladding": "军绿色玻璃钢外墙板"
+        "Army Green Fiberglass Cladding": "军绿色玻璃钢外墙板",
+        "White Fiberglass Cladding": "白色玻璃钢外墙板"
       }
     },
     "Front Protection": {
@@ -253,19 +276,22 @@ const CpqDrafts = {
     "Side Protection": {
       "name": "侧面防护",
       "values": {
-        "750mm Black Checker Plate Side Protection": "750 mm 黑色花纹板"
+        "750mm Black Checker Plate Side Protection": "750 mm 黑色花纹板",
+        "350mm Black Checker Plate Side Protection": "350 mm 黑色花纹板侧面防护"
       }
     },
     "Rear Protection": {
       "name": "后部防护",
       "values": {
-        "750mm Black Checker Plate Rear Protection": "750 mm 黑色花纹板"
+        "750mm Black Checker Plate Rear Protection": "750 mm 黑色花纹板",
+        "Rear Moulding Black": "黑色后部成型饰件"
       }
     },
     "Roof Hatches": {
       "name": "天窗",
       "values": {
-        "1 x Medium and 1 x Small Roof Hatch": "中号和小号天窗各 1 个"
+        "1 x Medium and 1 x Small Roof Hatch": "中号和小号天窗各 1 个",
+        "1 x Medium Roof Hatch": "1 个中号天窗"
       }
     },
     "Fan Hatches": {
@@ -277,19 +303,22 @@ const CpqDrafts = {
     "Pressure Hatches": {
       "name": "正压通风口",
       "values": {
-        "Milenco DRA": "Milenco DRA 正压通风装置"
+        "Milenco DRA": "Milenco DRA 正压通风装置",
+        "Dometic DRS": "Dometic DRS 防尘系统"
       }
     },
     "J-Mould": {
       "name": "J 型包边条",
       "values": {
-        "Aluminium Trim Black": "黑色铝合金包边条"
+        "Aluminium Trim Black": "黑色铝合金包边条",
+        "Black with Black Infill J-Mould": "黑色 J 型包边条，配黑色嵌条"
       }
     },
     "Wheel Spats": {
       "name": "轮眉",
       "values": {
-        "Checker Plate Black Wheel Spat (Tandem axle)": "黑色花纹板轮眉（双轴）"
+        "Checker Plate Black Wheel Spat (Tandem axle)": "黑色花纹板轮眉（双轴）",
+        "Standard Black Wheel Spat (Single axle)": "标准黑色轮眉（单轴）"
       }
     },
     "Picnic Table": {
@@ -301,7 +330,8 @@ const CpqDrafts = {
     "Awning": {
       "name": "遮阳篷",
       "values": {
-        "16ft Dometic Manual Awning Black": "16 英尺 Dometic 黑色手动遮阳篷"
+        "16ft Dometic Manual Awning Black": "16 英尺 Dometic 黑色手动遮阳篷",
+        "14ft Dometic Manual Awning Black": "14 英尺 Dometic 黑色手动遮阳篷"
       }
     },
     "Awning Centre Support": {
@@ -367,7 +397,8 @@ const CpqDrafts = {
     "Toolbox": {
       "name": "工具箱",
       "values": {
-        "AT Toolbox on A-Frame with with Gas Bottle at Front and Slide on Doorside": "牵引架上安装 AT 工具箱，燃气瓶位于前方，门侧设滑轨"
+        "AT Toolbox on A-Frame with with Gas Bottle at Front and Slide on Doorside": "牵引架上安装 AT 工具箱，燃气瓶位于前方，门侧设滑轨",
+        "Gullwing Toolbox on A-Frame with Gas Bottles on Roadside and Slide on Doorside": "牵引架配鸥翼式工具箱，道路侧放燃气瓶，门侧设滑轨"
       }
     },
     "Additional External Hatch Door": {
@@ -379,7 +410,8 @@ const CpqDrafts = {
     "Woodbox": {
       "name": "柴火箱",
       "values": {
-        "Woodbox on Bumper Bar": "后保险杠安装柴火箱"
+        "Woodbox on Bumper Bar": "后保险杠安装柴火箱",
+        "NO Woodbox": "不配柴火箱"
       }
     },
     "Tent (Multiple)": {
@@ -409,7 +441,8 @@ const CpqDrafts = {
     "Benchtop Edging": {
       "name": "台面封边",
       "values": {
-        "Square Benchtop Edging": "直角封边"
+        "Square Benchtop Edging": "直角封边",
+        "Thin Benchtop Edging": "薄型台面封边"
       }
     },
     "Splashback": {
@@ -421,7 +454,8 @@ const CpqDrafts = {
     "Cupboard Door Style": {
       "name": "柜门样式",
       "values": {
-        "Flat Cupboard Door Style": "平板柜门"
+        "Flat Cupboard Door Style": "平板柜门",
+        "Curved Cupboard Door Style": "弧形柜门"
       }
     },
     "Lower Cupboard Doors": {
@@ -499,7 +533,8 @@ const CpqDrafts = {
     "Tic Cushion": {
       "name": "Tic 靠垫",
       "values": {
-        "Tic Cushion As Per Upholstery Seating Base": "面料同座垫"
+        "Tic Cushion As Per Upholstery Seating Base": "面料同座垫",
+        "NO Tic Cushion": "不配 Tic 靠垫"
       }
     },
     "Magazine Holder": {
@@ -523,13 +558,15 @@ const CpqDrafts = {
     "Fridge": {
       "name": "冰箱",
       "values": {
-        "Thetford T2208 Compressor (224Ltr) Fridge": "Thetford T2208 压缩机冰箱，224 L"
+        "Thetford T2208 Compressor (224Ltr) Fridge": "Thetford T2208 压缩机冰箱，224 L",
+        "Mycoolman MCMU205 Compressor (205Ltr) Fridge": "Mycoolman MCMU205 压缩机冰箱，205 L"
       }
     },
     "Washing Machine": {
       "name": "洗衣机",
       "values": {
-        "3.5Kg Top Load W/M with Slideout Bench Lid": "3.5 kg 顶开式洗衣机，带抽拉式台面盖板"
+        "3.5Kg Top Load W/M with Slideout Bench Lid": "3.5 kg 顶开式洗衣机，带抽拉式台面盖板",
+        "3.5Kg Top Load W/M with Flap Up Bench Lid": "3.5 kg 顶开式洗衣机，带上翻式台面盖板"
       }
     },
     "Microwave": {
@@ -541,7 +578,8 @@ const CpqDrafts = {
     "Audio/Video": {
       "name": "影音系统",
       "values": {
-        "12v Multimedia Stereo": "12 V 多媒体立体声音响"
+        "12v Multimedia Stereo": "12 V 多媒体立体声音响",
+        "12v Multimedia Doube Din Stereo": "12 V 双 DIN 多媒体立体声音响"
       }
     },
     "Air-Conditioner": {
@@ -565,19 +603,22 @@ const CpqDrafts = {
     "H.W.S.": {
       "name": "热水系统",
       "values": {
-        "Fogatti Instant Gas HWS Black under Ensuite Cupboard": "黑色 Fogatti 燃气即热式热水器，安装在卫浴柜下方"
+        "Fogatti Instant Gas HWS Black under Ensuite Cupboard": "黑色 Fogatti 燃气即热式热水器，安装在卫浴柜下方",
+        "Fogatti Instant HWS Gas Black in Tunnel Boot on Roadside": "黑色 Fogatti 燃气即热式热水器，装在贯通舱道路侧"
       }
     },
     "Heater": {
       "name": "暖风机",
       "values": {
-        "Diesel Heater": "柴油暖风机"
+        "Diesel Heater": "柴油暖风机",
+        "NO Heater": "不配暖风机"
       }
     },
     "Fan (Multiple)": {
       "name": "风扇",
       "values": {
-        "2 x White Fan above Bedside Window": "床头侧窗上方安装 2 台白色风扇"
+        "2 x White Fan above Bedside Window": "床头侧窗上方安装 2 台白色风扇",
+        "NO Fan": "不配风扇"
       }
     },
     "Wi-Fi": {
@@ -613,31 +654,36 @@ const CpqDrafts = {
     "Annex Lights (Multiple)": {
       "name": "外部照明灯",
       "values": {
-        "1 x Dual Colour Annex Light under Awning & 1 x above Doorside Tunnel Boot": "遮阳篷下方 1 盏双色灯，门侧贯通舱上方另设 1 盏"
+        "1 x Dual Colour Annex Light under Awning & 1 x above Doorside Tunnel Boot": "遮阳篷下方 1 盏双色灯，门侧贯通舱上方另设 1 盏",
+        "1 x Dual Colour Annex Light under Awning": "遮阳篷下方安装 1 盏双色灯"
       }
     },
     "LED Spotlights": {
       "name": "LED 射灯",
       "values": {
-        "1 x LED Spotlight at Fron and 1 at Rear": "车头和车尾各 1 盏 LED 射灯"
+        "1 x LED Spotlight at Fron and 1 at Rear": "车头和车尾各 1 盏 LED 射灯",
+        "NO LED Spotlight": "不配 LED 射灯"
       }
     },
     "Internal Lights": {
       "name": "室内照明",
       "values": {
-        "LED Downlights & LED Bar Light at Ensuite OHC": "LED 筒灯，卫浴吊柜处配 LED 条形灯"
+        "LED Downlights & LED Bar Light at Ensuite OHC": "LED 筒灯，卫浴吊柜处配 LED 条形灯",
+        "LED Downlights": "LED 筒灯"
       }
     },
     "Strip Lights": {
       "name": "灯带",
       "values": {
-        "Strip Lights Under OHC with Dimmer Switch": "吊柜下方安装灯带，带调光开关"
+        "Strip Lights Under OHC with Dimmer Switch": "吊柜下方安装灯带，带调光开关",
+        "Strip Lights Under Benchtop and Above OHC": "台面下方及吊柜上方安装灯带"
       }
     },
     "Reading Lights": {
       "name": "阅读灯",
       "values": {
-        "2 x White USB Reading Light at Bedroom (Brass Pack)": "卧室配 2 盏白色 USB 阅读灯（黄铜色套装）"
+        "2 x White USB Reading Light at Bedroom (Brass Pack)": "卧室配 2 盏白色 USB 阅读灯（黄铜色套装）",
+        "2 x Black USB Reading Light at Bedroom (Black Pack)": "卧室配 2 盏黑色 USB 阅读灯（黑色套装）"
       }
     },
     "Boot Lights": {
@@ -667,7 +713,8 @@ const CpqDrafts = {
     "Solar Power": {
       "name": "太阳能板",
       "values": {
-        "1 x 200W and 3 x 250W 48V Fixed Panel": "48 V 固定式太阳能板，200 W × 1 块，250 W × 3 块"
+        "1 x 200W and 3 x 250W 48V Fixed Panel": "48 V 固定式太阳能板，200 W × 1 块，250 W × 3 块",
+        "3 x 200W 48V Fixed Panel": "3 块 200 W、48 V 固定式太阳能板"
       }
     },
     "Driving Camera": {
@@ -685,7 +732,8 @@ const CpqDrafts = {
     "Battery Pack": {
       "name": "电池组",
       "values": {
-        "1 x 48V 10kWh Lithium Battery under Chassis": "底盘下方安装 1 组 48 V、10 kWh 锂电池"
+        "1 x 48V 10kWh Lithium Battery under Chassis": "底盘下方安装 1 组 48 V、10 kWh 锂电池",
+        "1 x 48V 5kWh Lithium Battery under Chassis": "底盘下方安装 1 组 48 V、5 kWh 锂电池"
       }
     },
     "TV Point": {
@@ -703,13 +751,15 @@ const CpqDrafts = {
     "TV Antenna": {
       "name": "电视天线",
       "values": {
-        "Milenco DRA": "Milenco DRA"
+        "Milenco DRA": "Milenco DRA",
+        "Milenco Roof Mounted TV/Radio Antenna": "Milenco 车顶式电视及收音机天线"
       }
     },
     "Radio Antenna": {
       "name": "收音机天线",
       "values": {
-        "Milenco DRA": "Milenco DRA"
+        "Milenco DRA": "Milenco DRA",
+        "Milenco Roof Mounted TV/Radio Antenna": "Milenco 车顶式电视及收音机天线"
       }
     },
     "Electrical System": {
@@ -733,7 +783,8 @@ const CpqDrafts = {
     "240v P.P.": {
       "name": "240 V 电源插座",
       "values": {
-        "10 x Internal and 1 x External 240v P.P": "车内 10 个，车外 1 个"
+        "10 x Internal and 1 x External 240v P.P": "车内 10 个，车外 1 个",
+        "11 x Internal and 1 x External 240v P.P": "240 V 插座，车内 11 个，车外 1 个"
       }
     },
     "Additional 240v P.P. (Multiple)": {
@@ -781,13 +832,15 @@ const CpqDrafts = {
     "External TV Box": {
       "name": "车外电视箱",
       "values": {
-        "External TV Box with TV Bracket Plate": "带电视支架安装板"
+        "External TV Box with TV Bracket Plate": "带电视支架安装板",
+        "NO External TV Box": "不配车外电视箱"
       }
     },
     "Tyre Pressure Sensor": {
       "name": "胎压传感器",
       "values": {
-        "Tyre Pressure Sensor": "配备胎压传感器"
+        "Tyre Pressure Sensor": "配备胎压传感器",
+        "NO Tyre Pressure Sensor": "不配胎压传感器"
       }
     },
     "Power Inlet": {
@@ -817,7 +870,8 @@ const CpqDrafts = {
     "External Shower": {
       "name": "外置淋浴器",
       "values": {
-        "Black Square External Shower": "黑色方形外置淋浴器"
+        "Black Square External Shower": "黑色方形外置淋浴器",
+        "NO External Shower": "不配外置淋浴器"
       }
     },
     "Toilet": {
@@ -829,19 +883,22 @@ const CpqDrafts = {
     "Kitchen Sink & Tap": {
       "name": "厨房水槽及龙头",
       "values": {
-        "White Square Single Bowl Kitchen Sink and Brass 3 Way Tap (Brass Pack)": "白色方形单槽，配黄铜色三路龙头（黄铜色套装）"
+        "White Square Single Bowl Kitchen Sink and Brass 3 Way Tap (Brass Pack)": "白色方形单槽，配黄铜色三路龙头（黄铜色套装）",
+        "Black Square Single Bowl Kitchen Sink and Black 3 Way Tap (Black Pack)": "黑色方形单槽，配黑色三路龙头（黑色套装）"
       }
     },
     "Water Filter": {
       "name": "净水器",
       "values": {
-        "Water Filter on 3 Way Tap": "三路龙头配净水器"
+        "Water Filter on 3 Way Tap": "三路龙头配净水器",
+        "NO Water Filter": "不配净水器"
       }
     },
     "Ensuite Basin & Tap": {
       "name": "卫浴台盆及龙头",
       "values": {
-        "Counter Top Ceramic Oval White Ensuite Basin and Brass Swivel Tap (Brass Pack)": "白色椭圆陶瓷台上盆，配黄铜色旋转龙头（黄铜色套装）"
+        "Counter Top Ceramic Oval White Ensuite Basin and Brass Swivel Tap (Brass Pack)": "白色椭圆陶瓷台上盆，配黄铜色旋转龙头（黄铜色套装）",
+        "Counter Top Ceramic Oval Black Ensuite Basin and Black Swivel Tap (Black Pack)": "黑色椭圆陶瓷台上盆，配黑色旋转龙头（黑色套装）"
       }
     },
     "BBQ Gas Point": {
@@ -859,7 +916,8 @@ const CpqDrafts = {
     "External Water Tap": {
       "name": "车外水龙头",
       "values": {
-        "NO External Water Tap": "未配备车外水龙头"
+        "NO External Water Tap": "未配备车外水龙头",
+        "1 x External Water Tap on A-Frame": "牵引架上安装 1 个车外水龙头"
       }
     },
     "Main Water Inlet": {
@@ -871,13 +929,15 @@ const CpqDrafts = {
     "Shower Head/Mixer": {
       "name": "淋浴花洒及混水阀",
       "values": {
-        "Brass Shower Head/Mixer (Brass Pack)": "黄铜色花洒及混水阀（黄铜色套装）"
+        "Brass Shower Head/Mixer (Brass Pack)": "黄铜色花洒及混水阀（黄铜色套装）",
+        "Black Shower Head/Mixer (Black Pack)": "黑色花洒及混水阀（黑色套装）"
       }
     },
     "Seating": {
       "name": "座椅布局",
       "values": {
-        "L-Shape Seating (Return at the Front of Van) with Drop Down Table Leg": "L 形座椅，转角短边朝车头，配升降桌腿"
+        "L-Shape Seating (Return at the Front of Van) with Drop Down Table Leg": "L 形座椅，转角短边朝车头，配升降桌腿",
+        "Café Bifold Slide Seating": "咖啡座式双折滑动座椅"
       }
     },
     "Footrest": {
@@ -895,37 +955,43 @@ const CpqDrafts = {
     "Additional Shelves (Multiple)": {
       "name": "额外层板",
       "values": {
-        "Additional 2 x Shelf at Roadside Wardrobe without Hanging Rod; Additional 2 x Shelf at Doorside Wardrobe without Hanging Rod": "道路侧和门侧衣柜各增加 2 块层板，均不装挂衣杆"
+        "Additional 2 x Shelf at Roadside Wardrobe without Hanging Rod; Additional 2 x Shelf at Doorside Wardrobe without Hanging Rod": "道路侧和门侧衣柜各增加 2 块层板，均不装挂衣杆",
+        "NO Additional Shelves": "不增设层板"
       }
     },
     "Lips on Shelf": {
       "name": "层板挡边",
       "values": {
-        "Lips on All Shelves": "所有层板加挡边"
+        "Lips on All Shelves": "所有层板加挡边",
+        "NO Lips on Shelf": "层板不设挡边"
       }
     },
     "Additional Flap Door": {
       "name": "额外翻板门",
       "values": {
-        "NO Additional Flap Door": "未配备额外翻板门"
+        "NO Additional Flap Door": "未配备额外翻板门",
+        "Additional 2 x Flap Door at End of Seat": "座椅端部增设 2 扇翻板门"
       }
     },
     "Cubby Hole on Both Wardrobes and Move Bedside P.P. Inside": {
       "name": "衣柜开放格及床头插座",
       "values": {
-        "Cubby Hole on Both Wardrobes and Move Bedside P.P. Inside": "两侧衣柜均设开放格，床头电源插座移至格内"
+        "Cubby Hole on Both Wardrobes and Move Bedside P.P. Inside": "两侧衣柜均设开放格，床头电源插座移至格内",
+        "NO Cubby Hole on Both Wardrobes and Move Bedside P.P. Inside": "不选装双侧衣柜开放格及床头插座内移方案"
       }
     },
     "Bedroom Corner Cupboard": {
       "name": "卧室角柜",
       "values": {
-        "Bedroom Doorside and Offside Corner cupboard": "卧室门侧及另一侧均设角柜"
+        "Bedroom Doorside and Offside Corner cupboard": "卧室门侧及另一侧均设角柜",
+        "Bedroom Doorside Corner Cupboard": "卧室门侧设角柜"
       }
     },
     "Bed & Mattress": {
       "name": "床及床垫",
       "values": {
-        "Queen Bed and 1880 x 1530mm Q. Innerspring Mattress": "Queen 双人床，1880 × 1530 mm 内弹簧床垫"
+        "Queen Bed and 1880 x 1530mm Q. Innerspring Mattress": "Queen 双人床，1880 × 1530 mm 内弹簧床垫",
+        "Single Beds and 2170 x 775mm + 1850 x 775mm S. Innerspring Mattress": "单人床，配 2170 × 775 mm 和 1850 × 775 mm 弹簧床垫"
       }
     },
     "Bolster": {
@@ -961,7 +1027,8 @@ const CpqDrafts = {
     "Door Handles": {
       "name": "柜门拉手",
       "values": {
-        "Convex Cupboard Door Handles Brass (Brass Pack)": "黄铜色凸型柜门拉手（黄铜色套装）"
+        "Convex Cupboard Door Handles Brass (Brass Pack)": "黄铜色凸型柜门拉手（黄铜色套装）",
+        "Hidden & Long Push Handles Black (Black Pack)": "黑色隐藏式及长条按压式拉手（黑色套装）"
       }
     },
     "Int. Grab Handle": {
@@ -973,13 +1040,15 @@ const CpqDrafts = {
     "Bath. Accessory Kit": {
       "name": "卫浴五金套装",
       "values": {
-        "Brass Bathroom Accessory Kit (Brass Pack)": "黄铜色卫浴五金套装（黄铜色套装）"
+        "Brass Bathroom Accessory Kit (Brass Pack)": "黄铜色卫浴五金套装（黄铜色套装）",
+        "Black Bathroom Accessory Kit (Black Pack)": "黑色卫浴五金套装（黑色套装）"
       }
     },
     "Towel Rail": {
       "name": "毛巾杆",
       "values": {
-        "1 x Brass Towel Rail (Brass Pack)": "1 根黄铜色毛巾杆（黄铜色套装）"
+        "1 x Brass Towel Rail (Brass Pack)": "1 根黄铜色毛巾杆（黄铜色套装）",
+        "1 x Black Towel Rail (Black Pack)": "1 根黑色毛巾杆（黑色套装）"
       }
     },
     "Shower Door": {
@@ -991,7 +1060,8 @@ const CpqDrafts = {
     "Pantry": {
       "name": "食品储物柜",
       "values": {
-        "Full HT Pantry Cupboard with 2 x Medium Rollout Pantry": "通高食品柜，带 2 个中号拉篮"
+        "Full HT Pantry Cupboard with 2 x Medium Rollout Pantry": "通高食品柜，带 2 个中号拉篮",
+        "NO Pantry": "不配食品储物柜"
       }
     },
     "Waste Bin": {
@@ -1015,7 +1085,8 @@ const CpqDrafts = {
     "Cabinet Door Hinge": {
       "name": "柜门铰链",
       "values": {
-        "Piano Cabinet Door Hinge": "钢琴式长排铰链"
+        "Piano Cabinet Door Hinge": "钢琴式长排铰链",
+        "Standard Cabinet Door Hinge": "标准柜门铰链"
       }
     },
     "Key Hook": {
@@ -1027,13 +1098,15 @@ const CpqDrafts = {
     "Sink Cover": {
       "name": "水槽盖板",
       "values": {
-        "NO Sink Cover": "未配备水槽盖板"
+        "NO Sink Cover": "未配备水槽盖板",
+        "Thin Square Single Bowl Sink Cover As Per Benchtop Laminex": "薄型方形单槽盖板，饰面同台面 Laminex"
       }
     },
     "Entry Cupboard Next to Shower": {
       "name": "淋浴房旁入口柜",
       "values": {
-        "Entry Cupboard Next to Shower": "淋浴房旁设入口柜"
+        "Entry Cupboard Next to Shower": "淋浴房旁设入口柜",
+        "NO Entry Cupboard Next to Shower": "淋浴房旁不设入口柜"
       }
     },
     "Cut Out on Partition Wall Between Bedroom and Lounge": {
