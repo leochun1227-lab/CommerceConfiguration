@@ -1514,7 +1514,7 @@ async function openVehicle(key) {
   }
   $("#db").innerHTML = html;
   if (GROUPS) {
-    const sheetInfo = {chassis:v.chassis || r?.chassis || key, model:v.model || r?.model || cfg.productCode, so:v.so, updated:v.updated};
+    const sheetInfo = {chassis:v.chassis || r?.chassis || key, model:v.model || r?.model || cfg.productCode, so:v.so, updated:v.updated, specSheet:v.specSheet};
     $("#zhCN").onclick = () => window.cpqSheet(sheetInfo,GROUPS,false);
     $("#zhBoth").onclick = () => window.cpqSheet(sheetInfo,GROUPS,true);
     const draw = q => {
