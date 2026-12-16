@@ -68,7 +68,11 @@
     return {...shared,...JSON.parse(localStorage.getItem(storage)||"{}")};
   }
   function entry(a,dict){
-    return dict[key(a)] || {group:hint(a[0]),name:hint(a[1]),value:hint(a[2]),approved:false,hide:false};
+    const option=CpqDrafts.options[a[1]?.trim()],text=String(a[2]??"").trim();
+    const draft={group:CpqDrafts.groups[a[0]]||hint(a[0]),name:option?.name||hint(a[1]),value:option?.values?.[text]||hint(text),approved:false,hide:false};
+    const d=dict[key(a)];
+    if(!d||d.approved)return d||draft;
+    return {...d,group:d.group||draft.group,name:d.name||draft.name,value:d.value||draft.value};
   }
   async function excel(title,header,rows,widths){
     const X=await loadXlsx(), wb=X.utils.book_new();
@@ -105,7 +109,7 @@
     const data=rows.map(a=>{
       const exact=dict[key(a)]||candidates.get(key(a));
       if(flags.get(key(a)).has("代码冲突"))return {...(exact||entry(a,dict)),approved:false,hide:false};
-      if(exact)return {...exact};
+      if(exact)return entry(a,{[key(a)]:exact});
       const old=previous(a),prior=old&&dict[key(old)];
       return prior?{...prior,approved:false,hide:false}:entry(a,dict);
     });
@@ -174,12 +178,13 @@
       const [head,...items]=X.utils.sheet_to_json(book.Sheets[book.SheetNames[0]],{header:1,defval:"",raw:false});
       const template=["分组代码","英文分组","中文分组","配置代码","英文配置","中文配置","SuperBOM 代码","英文选项","中文选项","审核状态"].every((c,i)=>head[i]===c);
       if(!template&&columns.some((c,i)=>head[i]!==c))throw Error("请使用导出的模板");
+      const live=await dictionary();
       const lookup=new Map(rows.map((a,i)=>[key(a),i])),batch=new Map();
       let skipped=0;
       for(const row of items){
         const a=template?[row[1],row[4],row[7],row[6],0,row[2],row[5],row[8],row[9],"是"]:row;
         const i=lookup.get(key(a));
-        if(i==null||(!a[7].trim()&&data[i].value)||(data[i].approved&&a[8]!=="已确认")){skipped++;continue}
+        if(i==null||(!a[7].trim()&&data[i].value)||((live[key(a)]||data[i]).approved&&a[8]!=="已确认")){skipped++;continue}
         if(template)a[9]=data[i].hide?"否":"是";
         if(i==null||batch.has(i)||!["是","否"].includes(a[9])||!["已确认","待审核","待翻译"].includes(a[8]))throw Error("未知、重复或格式错误的词条："+a[1]+" "+a[3]);
         batch.set(i,{group:a[5].trim(),name:a[6].trim(),value:a[7].trim(),approved:a[8]==="已确认",hide:a[9]==="否"});
@@ -199,7 +204,8 @@
         const a=[g,n,value,code||""],match=C.resolve(a,map);
         const canonical=[g,n,value,C.standard(code)];
         const allowShared=!map.size&&canonical[3]&&dict[key(canonical)];
-        const d=match.flag==="代码冲突"?entry(a,{}):dict[key(match.a)]||(!match.flag&&candidates.get(key(match.a)))||allowShared||entry(a,dict);
+        const saved=dict[key(match.a)]||(!match.flag&&candidates.get(key(match.a)))||allowShared||dict[key(a)];
+        const d=entry(a,saved&&match.flag!=="代码冲突"?{[key(a)]:saved}:{});
         if(d.approved&&d.hide){hidden++;continue}
         if(!d.approved)pending++;
         const pair=(zh,en)=>zh?zh+((bilingual||!d.approved)?" / "+en:""):en;
@@ -216,6 +222,11 @@
     show(v.chassis+(bilingual?" · 中英对照配置单":" · 中文配置单"),btn("xls","导出 Excel")+btn("print","打印 / 存为 PDF"),
       '<p>'+esc(v.model)+"　销售单 "+esc(v.so)+"　更新 "+esc(fmtDT(v.updated))+"　"+rows.length+" 项 · 已隐藏 "+hidden+' 项</p><p class=warn>CPQ 配置快照 · 非 Commerce 原件'+(pending?" · 草稿，"+pending+" 项待复核，请以英文为准":"")+'</p>'+parts.join(""));
     el("print").onclick=()=>window.print();
-    el("xls").onclick=safe(()=>excel(v.chassis+"-CPQ"+(pending?"-草稿":""),["车架号","车型","销售单",...columns.slice(0,4),...columns.slice(5,9)],rows,[16,20,16,26,30,50,20,20,26,50,14]));
+    el("xls").onclick=safe(()=>{
+      const link=document.createElement("a");
+      link.download=v.chassis+"-Spec"+(bilingual?"-中英":"-中文")+(pending?"-草稿":"")+".xlsx";
+      link.href=URL.createObjectURL(new Blob([cpqWorkbook(rows,bilingual,hidden)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+      link.click();setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+    });
   });
 })();
