@@ -195,6 +195,7 @@ mark{background:#fef08a;padding:0 1px;border-radius:2px}
       <input class="in" type="date" id="fFrom" data-i18n-title="首张销售单 从"><input class="in" type="date" id="fTo" data-i18n-title="首张销售单 到">
       <button class="btn" id="reset" data-i18n="清空"></button>
       <button class="btn pri" id="xlsx" data-i18n="导出 Excel"></button>
+      <button class="btn" id="zhManage">CPQ 翻译管理</button>
       <button class="btn" id="xlsxCfg" data-i18n-title="每台车的完整 CPQ 配置、floor plan 和 spec sheet 链接（最多 500 台）" data-i18n="导出 Excel（含配置）"></button>
       <button class="btn" id="csv">CSV</button>
       <span class="count" id="count"></span>
@@ -1497,7 +1498,8 @@ async function openVehicle(key) {
   const cfgFrom = (v.orders || []).find(o => o.type === "SO" && o.status !== "CANCELLED") || (v.orders || [])[0];
   let html = `<div class="kv">${kv.map(([l, x]) => `<div><label>${l}</label><span>${x}</span></div>`).join("")}</div>
     <div class="links"><a class="${v.floorPlan ? "" : "off"}" href="${esc(v.floorPlan || "#")}" target="_blank" rel="noopener">Floor plan ↗</a>
-    <a class="${v.specSheet ? "" : "off"}" href="${esc(v.specSheet || "#")}" target="_blank" rel="noopener">Spec sheet ↗</a></div>
+    <a class="${v.specSheet ? "" : "off"}" href="${esc(v.specSheet || "#")}" target="_blank" rel="noopener">Spec sheet ↗</a>
+    ${GROUPS ? '<button class="btn" id="zhCN">中文配置单</button><button class="btn" id="zhBoth">中英对照配置单</button>' : ""}</div>
     <div class="sec">${L("订单记录")} <span class="pill p-gr">${(v.orders || []).length}</span></div>
     <div class="tbl-wrap"><table><thead><tr><th>${L("订单号")}</th><th>${L("类型")}</th><th>${L("状态")}</th><th>${L("下单")}</th><th>${L("账号")}</th><th>${L("经销商")}</th><th class="num">${L("金额")}</th><th>ERP</th></tr></thead><tbody>
     ${(v.orders || []).slice().reverse().map(o => `<tr style="cursor:default"><td class="mono">${esc(o.code)}</td><td>${o.type === "SO" ? `<span class="pill p-in">${L("销售单")}</span>` : o.type === "PO" ? `<span class="pill p-gr">${L("采购单")}</span>` : esc(o.type)}</td>
@@ -1512,6 +1514,9 @@ async function openVehicle(key) {
   }
   $("#db").innerHTML = html;
   if (GROUPS) {
+    const sheetInfo = {chassis:v.chassis || r?.chassis || key, model:v.model || r?.model || cfg.productCode, so:v.so, updated:v.updated};
+    $("#zhCN").onclick = () => window.cpqSheet(sheetInfo,GROUPS,false);
+    $("#zhBoth").onclick = () => window.cpqSheet(sheetInfo,GROUPS,true);
     const draw = q => {
       q = (q || "").toLowerCase();
       const hl = s => { s = esc(s); if (!q) return s; const i = s.toLowerCase().indexOf(q); return i < 0 ? s : s.slice(0, i) + "<mark>" + s.slice(i, i + q.length) + "</mark>" + s.slice(i + q.length); };
@@ -1915,5 +1920,6 @@ function bomDownload(merged) {
 applyStatic();
 boot().then(() => { const h = location.hash.slice(1); if (["orders", "cfg", "changes", "bom"].includes(h)) go(h); });
 </script>
+<script src="cpq-zh.js"></script>
 </body>
 </html>

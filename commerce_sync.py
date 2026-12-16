@@ -380,6 +380,23 @@ def fingerprint(obj):
     return hashlib.sha1(json.dumps(obj, sort_keys=True, ensure_ascii=False, default=str).encode()).hexdigest()
 
 
+def translation_catalog(snapshot):
+    """Count distinct CPQ selections without exporting order or customer details."""
+    from collections import Counter
+    counts = Counter()
+    vehicles = 0
+    for item in snapshot.values():
+        cfg = fb_config(item.get("cfg"))
+        if not cfg or not cfg["groups"]:
+            continue
+        vehicles += 1
+        for group in cfg["groups"]:
+            for name, value, *codes in group["c"]:
+                counts[(group["g"], name, value, (codes or [""])[0] or "")] += 1
+    return {"vehicles": vehicles, "total": len(snapshot),
+            "rows": [list(key) + [n] for key, n in counts.items()]}
+
+
 def config_stats(snapshot):
     """Option take rates over active vehicles that have a configuration."""
     stats = {}
@@ -612,6 +629,7 @@ def export_local(out_dir, snapshot, meta, stats, runs_changes):
     w(site / "meta.json", meta)
     w(site / "index.json", {k: s["idx"] for k, s in snapshot.items()})
     w(site / "configStats.json", stats)
+    w(site / "translationCatalog.json", translation_catalog(snapshot))
     w(site / "changes.json", runs_changes)
     for k, s in snapshot.items():
         w(site / "vehicles" / f"{k}.json", s["vehicle"])
@@ -848,6 +866,7 @@ def main():
             for k in codes_added:
                 upd[f"config/{k}"] = fb_config(snapshot[k].get("cfg"))
         upd["configStats"] = stats
+        upd["translationCatalog"] = translation_catalog(snapshot)
         upd["meta"] = meta
         upd[f"changes/{run_id}"] = changes or {"_none": {"t": "none"}}
         log(f"Firebase: writing {'ALL ' if full else ''}{len(targets)} vehicles"
