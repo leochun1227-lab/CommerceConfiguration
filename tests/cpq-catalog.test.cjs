@@ -1,0 +1,17 @@
+const assert = require("node:assert/strict");
+const C = require("../web/cpq-catalog.js");
+const base = C.read({optionRows:[["ZG01","Colours"],["Z166","Paint"],["S16601","White"],["S16602","Blue"]]});
+const raw = code=>["Colours","Paint","White",code,2];
+const sample = C.build(base,[raw("SR2716601"),raw("ST2716601"),["Colours","Pack","No battery","SS2516601",1]],[]);
+assert.equal(sample.rows.length,3);
+assert.equal(sample.rows[0][4],4);
+assert(sample.flags.get(C.key(sample.rows[2])).has("描述差异"));
+const next=[["Colours","Paint","Grey","S16601"],["Colours","Paint","Red","S16603"]];
+const delta=C.compare(base,next);
+assert.equal(delta.changes.get("S16601"),"变更");
+assert.equal(delta.changes.get("S16603"),"新增");
+assert.equal(delta.removed[0][3],"S16602");
+assert.equal(C.resolve(raw("ST2716601"),C.index(next)).flag,"描述差异");
+assert.equal(C.resolve(raw("ST2716601"),C.index([...base,base[0]])).flag,"代码冲突");
+assert.equal(C.resolve(raw(""),sample.map).flag,"缺代码");
+assert.equal(C.resolve(raw("ST2716601; ST2716602"),sample.map).flag,"非标准或多选");

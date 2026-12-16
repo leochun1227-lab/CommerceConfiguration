@@ -235,7 +235,7 @@ mark{background:#fef08a;padding:0 1px;border-radius:2px}
         <button class="btn" id="bomNone" data-i18n="清空勾选"></button>
         <label style="display:flex;gap:6px;align-items:center;color:var(--muted);cursor:pointer"><input type="checkbox" id="bomOnlySel"><span data-i18n="只看已勾选"></span></label>
         <button class="btn" id="bomXlsx" data-i18n="导出列表 Excel"></button>
-        <button class="btn" id="bomReload" data-i18n-title="重新读取 SAP 订单状态" data-i18n="刷新"></button>
+        <button class="btn" id="zhBomManage">CPQ 翻译管理</button> <button class="btn" id="bomReload" data-i18n-title="重新读取 SAP 订单状态" data-i18n="刷新"></button>
         <span class="count" id="bomCount"></span>
       </div>
       <div class="tbl-wrap" style="max-height:440px"><table id="bomTbl"><thead></thead><tbody></tbody></table></div>
@@ -1736,8 +1736,11 @@ $("#bomFile").onchange = async e => {
       sheets[name] = X.utils.sheet_to_json(ws, {header: 1, raw: true, defval: null, blankrows: true, range});
     });
     const sb = SoBom.parseSuperBomSheets(sheets, {fileName: file.name});
+    const oldSuper = BOM.superBom || lsGet(LS_SUPER)?.superBom;
+    const oldName = BOM.superInfo?.fileName || lsGet(LS_SUPER)?.fileName;
     BOM.superBom = sb; BOM.superInfo = {fileName: file.name, at: new Date().toISOString()}; BOM.outcomes = null;
     if (!lsSet(LS_SUPER, {fileName: file.name, at: BOM.superInfo.at, superBom: sb})) alert(L("SuperBOM 已载入，但浏览器不让保存，下次打开页面要重新选一次。"));
+    else window.cpqVersion?.(oldSuper,oldName,sb,file.name);
   } catch (err) {
     alert(L("这个文件读不了：") + (/not a SuperBOM|Old Standard CRM BOM/.test(err.message) ? L("它不是 SuperBOM（CRM_BOM）的 Excel，里面没有 CRM Option BOM、Consumable BOM 和各车型的 Base BOM。") : err.message));
   }
@@ -1920,6 +1923,7 @@ function bomDownload(merged) {
 applyStatic();
 boot().then(() => { const h = location.hash.slice(1); if (["orders", "cfg", "changes", "bom"].includes(h)) go(h); });
 </script>
+<script src="cpq-catalog.js"></script>
 <script src="cpq-zh.js"></script>
 </body>
 </html>
