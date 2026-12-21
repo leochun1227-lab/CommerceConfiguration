@@ -6,6 +6,10 @@ services:
     runtime: static
     buildCommand: "true"
     staticPublishPath: ./web
+    routes:
+      - type: rewrite
+        source: /orderdesk/production-line
+        destination: https://regent-orderdesk.onrender.com/api/production-line
     headers:
       - path: /*
         name: X-Robots-Tag

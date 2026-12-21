@@ -52,6 +52,8 @@ main{max-width:1440px;margin:0 auto;padding:20px}
 .htrack{height:6px;background:var(--line2);border-radius:3px;overflow:hidden}
 .htrack b{display:block;height:100%;background:var(--indigo);border-radius:3px}
 .hv{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+#bomSeg{flex-wrap:wrap}
+#scheduleNote:not(:empty){font-size:12px;color:var(--muted);margin-bottom:8px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
 .seg button{border:0;background:#fff;padding:3px 9px;cursor:pointer;color:var(--muted);font-size:12px}
 .seg button.on{background:var(--indigo-50);color:var(--indigo);font-weight:600}
@@ -229,6 +231,7 @@ mark{background:#fef08a;padding:0 1px;border-radius:2px}
     </div>
     <div class="card" style="margin-top:14px">
       <h3><span class="bom-h"><span class="stepn">2</span><span data-i18n="勾选要做 BOM 的车"></span></span><span class="seg" id="bomSeg"></span></h3>
+      <div id="scheduleNote" role="status"></div>
       <div class="filters">
         <input class="in" id="bomQ" style="flex:1;min-width:300px;max-width:520px" data-i18n-ph="搜车架号 / 订单号 / 车型 / 客户；也可以一次粘贴多个车架号或订单号">
         <button class="btn" id="bomAll" data-i18n="勾选列表里的全部"></button>
@@ -1029,6 +1032,10 @@ const EN = {
   "ERP 订单号（参考）": "ERP order (for reference)",
   "还没发货的工厂订单": "Factory orders not shipped yet",
   "SAP 数据时间 {t}": "SAP data as of {t}",
+  "需做 BOM": "Schedule · BOM needed",
+  "正在核对 Schedule…": "Checking Schedule…",
+  "仅显示没有 SO BOM 且在 Schedule 中的车辆，排除处理中订单。": "No SO BOM and listed in Schedule, excluding processing orders.",
+  "Schedule 未核对成功，请刷新重试。": "Schedule unavailable. Refresh to retry.",
   "待审批": "Waiting for approval",
   "SAP 状态还停在 SO Creation": "SAP status still at SO Creation",
   "已批准 · 没有 SO BOM": "Approved · no SO BOM",
@@ -1600,7 +1607,7 @@ async function loadChanges() {
    Data: sap (written by sap_orders_sync.py on a company PC: orders not goods-issued, approval, BOM yes/no),
          vehicles/<key> and config/<key> (written by commerce_sync.py).
    The SuperBOM workbook is chosen by the user and kept in this browser only (localStorage).                      */
-const BOM = {loaded: false, sap: null, sapErr: "", rows: [], view: [], seg: "todo", sel: new Set(), onlySel: false, missing: [], elsewhere: 0,
+const BOM = {loaded: false, sap: null, sapErr: "", rows: [], view: [], seg: "scheduled", sel: new Set(), onlySel: false, missing: [], elsewhere: 0,
   superBom: null, superInfo: null, outcomes: null, busy: false, progress: 0, macro: false, open: new Set()};
 const LS_SUPER = "commerceSuperBom", LS_DONE = "commerceSoBomDone", BOM_MAX_ROWS = 300;
 const normCh = s => String(s || "").trim().toUpperCase().replace(/[\s-]+/g, "");
@@ -1611,6 +1618,51 @@ const getFresh = path => fetch(url(path), {cache: "no-store"}).then(r => { if (r
 const pad10 = s => { s = String(s == null ? "" : s).trim(); return /^\d{1,9}$/.test(s) ? s.padStart(10, "0") : s; };
 const BOM_STAGE = {wait: "待审批", okNoBom: "已批准 · 没有 SO BOM", icNoBom: "公司间订单 · 没有 SO BOM", hasBom: "已有 SO BOM"};
 
+function scheduleKeys(data) {
+  if (!Array.isArray(data?.rows) || !data.rows.length) throw Error("Invalid Schedule");
+  const allowed = new Set(["dealership","transport","au","sea","cn","locked","rolling","customers","later"]);
+  const keys = new Set();
+  let valid = false;
+  for (const row of data.rows) {
+    if (!row || row.empty || !normCh(row.chassis)) continue;
+    if (row.group === "processing") { valid = true; continue; }
+    if (!allowed.has(row.group)) throw Error("Unknown Schedule group");
+    valid = true;
+    keys.add(normCh(row.chassis));
+  }
+  if (!valid) throw Error("Empty Schedule");
+  return keys;
+}
+function needsBom(row) {
+  return row.stage !== "hasBom" && !!BOM.schedule?.has(normCh(row.chassis));
+}
+function trimScheduleSelection() {
+  if (!BOM.sap || BOM.seg !== "scheduled") return;
+  const keep = new Set(BOM.rows.filter(needsBom).map(r => r.id));
+  for (const id of BOM.sel) if (!keep.has(id)) BOM.sel.delete(id);
+  if (!BOM.sel.size) BOM.onlySel = false;
+  BOM.outcomes = null;
+  BOM.open.clear();
+}
+async function loadSchedule() {
+  const seq = BOM.scheduleSeq = (BOM.scheduleSeq || 0) + 1;
+  BOM.schedule = null;
+  BOM.checking = true;
+  try {
+    const res = await fetch("/orderdesk/production-line", {cache:"no-store", signal:AbortSignal.timeout(240000)});
+    if (!res.ok) throw Error(String(res.status));
+    const keys = scheduleKeys(await res.json());
+    if (seq === BOM.scheduleSeq) BOM.schedule = keys;
+  } catch (err) {
+    console.warn("Schedule unavailable", err);
+  } finally {
+    if (seq === BOM.scheduleSeq) {
+      BOM.checking = false;
+      trimScheduleSelection();
+      renderBom();
+    }
+  }
+}
 async function loadBom(again) {
   if (!META) return;
   if (!BOM.loaded || again) {
@@ -1618,10 +1670,19 @@ async function loadBom(again) {
       const saved = lsGet(LS_SUPER);
       if (saved && saved.superBom && saved.superBom.format === 1) { BOM.superBom = saved.superBom; BOM.superInfo = {fileName: saved.fileName, at: saved.at}; }
     }
+    if (again && BOM.sap && BOM.seg === "scheduled") {
+      BOM.schedule = null;
+      trimScheduleSelection();
+      renderBom();
+    }
     BOM.loaded = true; BOM.sapErr = "";
     try { BOM.sap = await getFresh("sap"); } catch (e) { BOM.sap = null; BOM.sapErr = e.message; }
     if (BOM.sap && !BOM.sap.rows) BOM.sap = null;
     buildBomRows();
+    if (BOM.sap) {
+      void loadSchedule();
+      trimScheduleSelection();
+    }
     const ids = new Set(BOM.rows.map(r => r.id));
     [...BOM.sel].forEach(id => { if (!ids.has(id)) BOM.sel.delete(id); });   // orders that left the list (shipped, cancelled)
     BOM.outcomes = null; BOM.open.clear();
@@ -1655,8 +1716,8 @@ function bomFiltered() {
   const isId = t => /^[A-Za-z]{2,4}-?\d{5,6}$/.test(t) || /^\d{7,10}$/.test(t);
   const listMode = tokens.length >= 1 && tokens.every(isId);   // chassis / order numbers (one, or many pasted at once): looked up in every stage
   BOM.missing = []; BOM.elsewhere = 0;
-  const inSeg = r => !BOM.sap || BOM.seg === "all" || (BOM.seg === "todo" ? r.stage !== "hasBom" : r.stage === BOM.seg);
-  let rows = BOM.rows;
+  const inSeg = r => !BOM.sap || BOM.seg === "all" || BOM.seg === "scheduled" || (BOM.seg === "todo" ? r.stage !== "hasBom" : r.stage === BOM.seg);
+  let rows = BOM.sap && BOM.seg === "scheduled" ? BOM.rows.filter(needsBom) : BOM.rows;
   if (BOM.onlySel) rows = rows.filter(r => BOM.sel.has(r.id));
   else if (!listMode && !tokens.length) rows = rows.filter(inSeg);
   if (listMode) {
@@ -1673,6 +1734,8 @@ function bomFiltered() {
 }
 
 function renderBom() {
+  $("#scheduleNote").textContent = !BOM.sap || BOM.seg !== "scheduled" ? "" :
+    BOM.checking ? L("正在核对 Schedule…") : BOM.schedule ? L("仅显示没有 SO BOM 且在 Schedule 中的车辆，排除处理中订单。") : L("Schedule 未核对成功，请刷新重试。");
   const note = [], sapT = BOM.sap && BOM.sap.meta ? parseD(BOM.sap.meta.at) : null;
   if (!BOM.sap) note.push(/^40[13]\b/.test(BOM.sapErr) ? L("读不到 SAP 订单数据：Firebase 数据库规则不允许读取 commerce/sap。现在列的是 Commerce 里有 ERP 订单号的在用车辆。")
     : L("SAP 的审批和 BOM 状态还没接进来：要在公司电脑上运行 sap_orders_sync.py（SAP 在公司内网，Render 连不到）。现在列的是 Commerce 里有 ERP 订单号的在用车辆，生成时订单号按采购单的 ERP 号取。") + (BOM.sapErr ? " (" + BOM.sapErr + ")" : ""));
@@ -1690,9 +1753,9 @@ function renderBom() {
       ["okNoBom", L("已批准 · 没有 SO BOM"), n("okNoBom"), L("审批走完了，SAP 里还查不到 BOM")],
       ["icNoBom", L("公司间订单 · 没有 SO BOM"), n("icNoBom"), L("卖给自己公司的订单，SAP 没给它挂审批")]];
     $("#bomKpis").innerHTML = kp.map(([k, l, v, s]) => `<div class="card kpi pick ${BOM.seg === k && !BOM.onlySel ? "on" : ""}" data-s="${k}"><div class="l">${l}</div><div class="v">${fmtN(v)}</div><div class="s">${s}</div></div>`).join("");
-    const segs = [["todo", L("没有 SO BOM"), BOM.rows.length - n("hasBom")], ["wait", L("待审批"), n("wait")], ["okNoBom", L("已批准"), n("okNoBom")],
+    const segs = [["scheduled", L("需做 BOM"), BOM.schedule ? BOM.rows.filter(needsBom).length : null], ["todo", L("没有 SO BOM"), BOM.rows.length - n("hasBom")], ["wait", L("待审批"), n("wait")], ["okNoBom", L("已批准"), n("okNoBom")],
       ["icNoBom", L("公司间"), n("icNoBom")], ["hasBom", L("已有 SO BOM"), n("hasBom")], ["all", L("全部"), BOM.rows.length]];
-    $("#bomSeg").innerHTML = segs.map(([k, l, c]) => `<button data-s="${k}" class="${BOM.seg === k ? "on" : ""}">${l} ${fmtN(c)}</button>`).join("");
+    $("#bomSeg").innerHTML = segs.map(([k, l, c]) => `<button data-s="${k}" class="${BOM.seg === k ? "on" : ""}">${l} ${c === null ? "—" : fmtN(c)}</button>`).join("");
   } else $("#bomSeg").innerHTML = "";
   $("#bomOnlySel").checked = BOM.onlySel;
   renderBomSuper(); renderBomTable(); renderBomRun();
@@ -1766,8 +1829,8 @@ function renderBomTable() {
     ${sapMode ? `<td>${esc(r.type)} <span class="t-mu">${L(typeName[r.type] || "")}</span></td>` : ""}
     <td><span class="ell" style="display:inline-block;max-width:240px;vertical-align:bottom" title="${esc(r.who)}">${esc(r.who)}</span></td><td>${esc(r.created)}</td>
     ${sapMode ? `<td>${appr(r)}</td><td>${bom(r)}</td>` : ""}<td>${cfg(r)}</td><td>${mark(r)}</td></tr>`).join("")
-    : `<tr style="cursor:default"><td colspan="${head.length + 1}" class="empty">${L("没有符合条件的车")}${BOM.elsewhere ? ` · <a href="#" id="bomElse">${L("其他阶段里有 {n} 条，点这里看全部", {n: BOM.elsewhere})}</a>` : ""}</td></tr>`;
-  $("#bomCount").innerHTML = L("<b>{n}</b> 行 · 已勾选 <b>{m}</b> 台", {n: fmtN(rows.length), m: fmtN(BOM.sel.size)})
+    : `<tr style="cursor:default"><td colspan="${head.length + 1}" class="empty">${BOM.sap && BOM.seg === "scheduled" && !BOM.schedule ? "—" : L("没有符合条件的车")}${BOM.elsewhere ? ` · <a href="#" id="bomElse">${L("其他阶段里有 {n} 条，点这里看全部", {n: BOM.elsewhere})}</a>` : ""}</td></tr>`;
+  $("#bomCount").innerHTML = L("<b>{n}</b> 行 · 已勾选 <b>{m}</b> 台", {n: BOM.sap && BOM.seg === "scheduled" && !BOM.schedule ? "—" : fmtN(rows.length), m: fmtN(BOM.sel.size)})
     + (rows.length > BOM_MAX_ROWS ? ` · ${L("只显示前 {n} 行，用搜索缩小范围", {n: BOM_MAX_ROWS})}` : "")
     + (rows.length && BOM.elsewhere ? ` · <a href="#" id="bomElse">${L("其他阶段里还有 {n} 条", {n: BOM.elsewhere})}</a>` : "")
     + (BOM.missing.length ? ` · <span class="t-red">${L("没找到：{x}", {x: esc(BOM.missing.slice(0, 8).join(", ")) + (BOM.missing.length > 8 ? "…" : "")})}</span>` : "");
@@ -1782,7 +1845,7 @@ $("#bomTbl tbody").onclick = e => {
 $("#bomAll").onclick = () => { BOM.view.forEach(r => BOM.sel.add(r.id)); bomSelChanged(); };
 $("#bomNone").onclick = () => { BOM.sel.clear(); bomSelChanged(); };
 $("#bomOnlySel").onchange = e => { BOM.onlySel = e.target.checked; renderBom(); };
-$("#bomSeg").onclick = e => { const s = e.target.dataset.s; if (s) { BOM.seg = s; BOM.onlySel = false; renderBom(); } };
+$("#bomSeg").onclick = e => { const s = e.target.dataset.s; if (s) { BOM.seg = s; BOM.onlySel = false; trimScheduleSelection(); renderBom(); } };
 $("#bomKpis").onclick = e => { const k = e.target.closest(".kpi"); if (k) { BOM.seg = k.dataset.s; BOM.onlySel = false; renderBom(); } };
 let bomQTimer;
 $("#bomQ").oninput = () => { clearTimeout(bomQTimer); bomQTimer = setTimeout(renderBomTable, 150); };
