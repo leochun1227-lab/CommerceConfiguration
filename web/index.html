@@ -1611,7 +1611,7 @@ async function loadChanges() {
    Data: sap (written by sap_orders_sync.py on a company PC: orders not goods-issued, approval, BOM yes/no),
          vehicles/<key> and config/<key> (written by commerce_sync.py).
    The SuperBOM workbook is chosen by the user and kept in this browser only (localStorage).                      */
-const BOM = {loaded: false, sap: null, sapErr: "", rows: [], view: [], seg: "scheduled", sel: new Set(), onlySel: false, missing: [], elsewhere: 0,
+const BOM = {dateSort: 0, anchor: null, loaded: false, sap: null, sapErr: "", rows: [], view: [], seg: "scheduled", sel: new Set(), onlySel: false, missing: [], elsewhere: 0,
   superBom: null, superInfo: null, outcomes: null, busy: false, progress: 0, macro: false, open: new Set()};
 const LS_SUPER = "commerceSuperBom", LS_DONE = "commerceSoBomDone", BOM_MAX_ROWS = 300;
 const normCh = s => String(s || "").trim().toUpperCase().replace(/[\s-]+/g, "");
@@ -1824,12 +1824,29 @@ $("#bomFile").onchange = async e => {
 
 /* ---- step 2: pick vehicles ---- */
 function renderBomTable() {
-  const rows = bomFiltered(), sapMode = !!BOM.sap, done = lsGet(LS_DONE) || {};
+  let rows = bomFiltered();
+  const sapMode = !!BOM.sap, done = lsGet(LS_DONE) || {};
+  if (sapMode && BOM.dateSort) {
+    const dateKey = r => r.bom && r.bomOn ? String(r.bomOn).replaceAll("-", "") : "";
+    rows = rows.slice().sort((a, b) => {
+      const x = dateKey(a), y = dateKey(b);
+      return x && y ? BOM.dateSort * x.localeCompare(y) : Number(!x) - Number(!y);
+    });
+  }
+  if (BOM.anchor !== null && (rows.length !== BOM.view.length ||
+      rows.some((r, i) => r.id !== BOM.view[i].id))) BOM.anchor = null;
   BOM.view = rows;
   const head = sapMode ? ["车架号", "SAP 订单号", "车型", "订单类型", "客户", "建单日期", "审批", "SAP 里的 BOM", "配置", "这台电脑的生成记录"]
     : ["车架号", "ERP 订单号（参考）", "车型", "经销商", "首张销售单", "配置", "这台电脑的生成记录"];
   const allOn = rows.length > 0 && rows.every(r => BOM.sel.has(r.id));
-  $("#bomTbl thead").innerHTML = `<tr><th><input type="checkbox" id="bomHead" ${allOn ? "checked" : ""}></th>${head.map(h => `<th style="cursor:default">${L(h)}</th>`).join("")}</tr>`;
+  $("#bomTbl thead").innerHTML = `<tr><th><input type="checkbox" id="bomHead" ${allOn ? "checked" : ""}></th>${head.map(h => h === "SAP 里的 BOM" ? `<th aria-sort="${BOM.dateSort === 1 ? "ascending" : BOM.dateSort ? "descending" : "none"}"><button type="button" id="bomDateSort" style="border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer">${L(h)} ${BOM.dateSort === 1 ? "↑" : BOM.dateSort ? "↓" : "↕"}</button></th>` : `<th style="cursor:default">${L(h)}</th>`).join("")}</tr>`;
+  if (sapMode) $("#bomDateSort").onclick = () => {
+    BOM.dateSort = BOM.dateSort === -1 ? 1 : -1;
+    BOM.anchor = null;
+    renderBomTable();
+    $("#bomDateSort").focus({preventScroll:true});
+    $("#bomTbl").parentElement.scrollTop = 0;
+  };
   const appr = r => r.appr === "E0003" ? `<span class="pill p-ok" title="${esc([r.apprOn, r.apprBy].filter(Boolean).join(" · "))}">${L("已批准")}</span>`
     : r.appr === "E0002" ? `<span class="pill p-am">${L("财务已批，待 PMC")}</span>` : r.appr === "E0001" ? `<span class="pill p-am">${L("待审批")}</span>` : `<span class="pill p-gr">${L("不走审批")}</span>`;
   const bom = r => r.bom ? `<span class="pill p-in" title="${esc(r.bom)}">${L("有")} · ${esc(r.bomOn)} · ${L("{n} 行", {n: r.bomItems})}</span>` : `<span class="pill p-cx">${L("没有")}</span>`;
@@ -1847,15 +1864,29 @@ function renderBomTable() {
     + (rows.length && BOM.elsewhere ? ` · <a href="#" id="bomElse">${L("其他阶段里还有 {n} 条", {n: BOM.elsewhere})}</a>` : "")
     + (BOM.missing.length ? ` · <span class="t-red">${L("没找到：{x}", {x: esc(BOM.missing.slice(0, 8).join(", ")) + (BOM.missing.length > 8 ? "…" : "")})}</span>` : "");
   if ($("#bomElse")) $("#bomElse").onclick = e => { e.preventDefault(); BOM.seg = "all"; renderBom(); };
-  $("#bomHead").onchange = e => { rows.forEach(r => e.target.checked ? BOM.sel.add(r.id) : BOM.sel.delete(r.id)); bomSelChanged(); };
+  $("#bomHead").onchange = e => { BOM.anchor = null; rows.forEach(r => e.target.checked ? BOM.sel.add(r.id) : BOM.sel.delete(r.id)); bomSelChanged(); };
 }
 function bomSelChanged() { BOM.outcomes = null; BOM.open.clear(); if (!BOM.sel.size) BOM.onlySel = false; renderBom(); }
+$("#bomTbl tbody").onmousedown = e => { if (e.shiftKey) e.preventDefault(); };
 $("#bomTbl tbody").onclick = e => {
   const tr = e.target.closest("tr[data-id]"); if (!tr) return;
-  const id = tr.dataset.id; BOM.sel.has(id) ? BOM.sel.delete(id) : BOM.sel.add(id); bomSelChanged();
+  const id = tr.dataset.id;
+  const start = e.shiftKey ? BOM.view.findIndex(r => r.id === BOM.anchor) : -1;
+  const end = tr.sectionRowIndex;
+  if (start >= 0 && start < BOM_MAX_ROWS && start !== end) {
+    const select = BOM.sel.has(BOM.anchor);
+    for (let i = Math.min(start, end); i <= Math.max(start, end); i++) {
+      const key = BOM.view[i].id;
+      if (select) BOM.sel.add(key); else BOM.sel.delete(key);
+    }
+  } else {
+    BOM.anchor = id;
+    if (BOM.sel.has(id)) BOM.sel.delete(id); else BOM.sel.add(id);
+  }
+  bomSelChanged();
 };
-$("#bomAll").onclick = () => { BOM.view.forEach(r => BOM.sel.add(r.id)); bomSelChanged(); };
-$("#bomNone").onclick = () => { BOM.sel.clear(); bomSelChanged(); };
+$("#bomAll").onclick = () => { BOM.anchor = null; BOM.view.forEach(r => BOM.sel.add(r.id)); bomSelChanged(); };
+$("#bomNone").onclick = () => { BOM.anchor = null; BOM.sel.clear(); bomSelChanged(); };
 $("#bomOnlySel").onchange = e => { BOM.onlySel = e.target.checked; renderBom(); };
 $("#bomSeg").onclick = e => { const s = e.target.dataset.s; if (s) { BOM.seg = s; BOM.onlySel = false; trimScheduleSelection(); renderBom(); } };
 $("#bomKpis").onclick = e => { const k = e.target.closest(".kpi"); if (k) { BOM.seg = k.dataset.s; BOM.onlySel = false; renderBom(); } };
