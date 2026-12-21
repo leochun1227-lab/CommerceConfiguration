@@ -1032,6 +1032,10 @@ const EN = {
   "ERP 订单号（参考）": "ERP order (for reference)",
   "还没发货的工厂订单": "Factory orders not shipped yet",
   "SAP 数据时间 {t}": "SAP data as of {t}",
+  "Schedule 未找到": "Missing from Schedule",
+  "仅处理中": "Processing only",
+  "没有 SO BOM，且在 Schedule 所有页签中均未找到该车架号。": "No SO BOM and chassis missing from all Schedule tabs.",
+  "没有 SO BOM，且车架号仅出现在 Schedule 的处理中订单中。": "No SO BOM and chassis listed only in Schedule’s processing tab.",
   "需做 BOM": "Schedule · BOM needed",
   "正在核对 Schedule…": "Checking Schedule…",
   "仅显示没有 SO BOM 且在 Schedule 中的车辆，排除处理中订单。": "No SO BOM and listed in Schedule, excluding processing orders.",
@@ -1621,24 +1625,31 @@ const BOM_STAGE = {wait: "待审批", okNoBom: "已批准 · 没有 SO BOM", icN
 function scheduleKeys(data) {
   if (!Array.isArray(data?.rows) || !data.rows.length) throw Error("Invalid Schedule");
   const allowed = new Set(["dealership","transport","au","sea","cn","locked","rolling","customers","later"]);
-  const keys = new Set();
+  const keys = new Set(), processing = new Set();
   let valid = false;
   for (const row of data.rows) {
     if (!row || row.empty || !normCh(row.chassis)) continue;
-    if (row.group === "processing") { valid = true; continue; }
+    if (row.group === "processing") { processing.add(normCh(row.chassis)); valid = true; continue; }
     if (!allowed.has(row.group)) throw Error("Unknown Schedule group");
     valid = true;
     keys.add(normCh(row.chassis));
   }
   if (!valid) throw Error("Empty Schedule");
-  return keys;
+  return {keys, processing};
 }
-function needsBom(row) {
-  return row.stage !== "hasBom" && !!BOM.schedule?.has(normCh(row.chassis));
+const scheduleViews = ["scheduled", "absent", "processingOnly"];
+function scheduleBucket(row) {
+  if (!BOM.schedule || row.stage === "hasBom") return null;
+  const id = normCh(row.chassis);
+  if (BOM.schedule.keys.has(id)) return "scheduled";
+  return BOM.schedule.processing.has(id) ? "processingOnly" : "absent";
+}
+function matchesSchedule(row) {
+  return scheduleBucket(row) === BOM.seg;
 }
 function trimScheduleSelection() {
-  if (!BOM.sap || BOM.seg !== "scheduled") return;
-  const keep = new Set(BOM.rows.filter(needsBom).map(r => r.id));
+  if (!BOM.sap || !scheduleViews.includes(BOM.seg)) return;
+  const keep = new Set(BOM.rows.filter(matchesSchedule).map(r => r.id));
   for (const id of BOM.sel) if (!keep.has(id)) BOM.sel.delete(id);
   if (!BOM.sel.size) BOM.onlySel = false;
   BOM.outcomes = null;
@@ -1670,7 +1681,7 @@ async function loadBom(again) {
       const saved = lsGet(LS_SUPER);
       if (saved && saved.superBom && saved.superBom.format === 1) { BOM.superBom = saved.superBom; BOM.superInfo = {fileName: saved.fileName, at: saved.at}; }
     }
-    if (again && BOM.sap && BOM.seg === "scheduled") {
+    if (again && BOM.sap && scheduleViews.includes(BOM.seg)) {
       BOM.schedule = null;
       trimScheduleSelection();
       renderBom();
@@ -1716,8 +1727,8 @@ function bomFiltered() {
   const isId = t => /^[A-Za-z]{2,4}-?\d{5,6}$/.test(t) || /^\d{7,10}$/.test(t);
   const listMode = tokens.length >= 1 && tokens.every(isId);   // chassis / order numbers (one, or many pasted at once): looked up in every stage
   BOM.missing = []; BOM.elsewhere = 0;
-  const inSeg = r => !BOM.sap || BOM.seg === "all" || BOM.seg === "scheduled" || (BOM.seg === "todo" ? r.stage !== "hasBom" : r.stage === BOM.seg);
-  let rows = BOM.sap && BOM.seg === "scheduled" ? BOM.rows.filter(needsBom) : BOM.rows;
+  const inSeg = r => !BOM.sap || BOM.seg === "all" || scheduleViews.includes(BOM.seg) || (BOM.seg === "todo" ? r.stage !== "hasBom" : r.stage === BOM.seg);
+  let rows = BOM.sap && scheduleViews.includes(BOM.seg) ? BOM.rows.filter(matchesSchedule) : BOM.rows;
   if (BOM.onlySel) rows = rows.filter(r => BOM.sel.has(r.id));
   else if (!listMode && !tokens.length) rows = rows.filter(inSeg);
   if (listMode) {
@@ -1734,8 +1745,9 @@ function bomFiltered() {
 }
 
 function renderBom() {
-  $("#scheduleNote").textContent = !BOM.sap || BOM.seg !== "scheduled" ? "" :
-    BOM.checking ? L("正在核对 Schedule…") : BOM.schedule ? L("仅显示没有 SO BOM 且在 Schedule 中的车辆，排除处理中订单。") : L("Schedule 未核对成功，请刷新重试。");
+  $("#scheduleNote").textContent = !BOM.sap || !scheduleViews.includes(BOM.seg) ? "" :
+    BOM.checking ? L("正在核对 Schedule…") : BOM.schedule ? BOM.seg === "absent" ? L("没有 SO BOM，且在 Schedule 所有页签中均未找到该车架号。") :
+    BOM.seg === "processingOnly" ? L("没有 SO BOM，且车架号仅出现在 Schedule 的处理中订单中。") : L("仅显示没有 SO BOM 且在 Schedule 中的车辆，排除处理中订单。") : L("Schedule 未核对成功，请刷新重试。");
   const note = [], sapT = BOM.sap && BOM.sap.meta ? parseD(BOM.sap.meta.at) : null;
   if (!BOM.sap) note.push(/^40[13]\b/.test(BOM.sapErr) ? L("读不到 SAP 订单数据：Firebase 数据库规则不允许读取 commerce/sap。现在列的是 Commerce 里有 ERP 订单号的在用车辆。")
     : L("SAP 的审批和 BOM 状态还没接进来：要在公司电脑上运行 sap_orders_sync.py（SAP 在公司内网，Render 连不到）。现在列的是 Commerce 里有 ERP 订单号的在用车辆，生成时订单号按采购单的 ERP 号取。") + (BOM.sapErr ? " (" + BOM.sapErr + ")" : ""));
@@ -1753,7 +1765,7 @@ function renderBom() {
       ["okNoBom", L("已批准 · 没有 SO BOM"), n("okNoBom"), L("审批走完了，SAP 里还查不到 BOM")],
       ["icNoBom", L("公司间订单 · 没有 SO BOM"), n("icNoBom"), L("卖给自己公司的订单，SAP 没给它挂审批")]];
     $("#bomKpis").innerHTML = kp.map(([k, l, v, s]) => `<div class="card kpi pick ${BOM.seg === k && !BOM.onlySel ? "on" : ""}" data-s="${k}"><div class="l">${l}</div><div class="v">${fmtN(v)}</div><div class="s">${s}</div></div>`).join("");
-    const segs = [["scheduled", L("需做 BOM"), BOM.schedule ? BOM.rows.filter(needsBom).length : null], ["todo", L("没有 SO BOM"), BOM.rows.length - n("hasBom")], ["wait", L("待审批"), n("wait")], ["okNoBom", L("已批准"), n("okNoBom")],
+    const segs = [...scheduleViews.map((key, i) => [key, L(["需做 BOM", "Schedule 未找到", "仅处理中"][i]), BOM.schedule ? BOM.rows.filter(r => scheduleBucket(r) === key).length : null]), ["todo", L("没有 SO BOM"), BOM.rows.length - n("hasBom")], ["wait", L("待审批"), n("wait")], ["okNoBom", L("已批准"), n("okNoBom")],
       ["icNoBom", L("公司间"), n("icNoBom")], ["hasBom", L("已有 SO BOM"), n("hasBom")], ["all", L("全部"), BOM.rows.length]];
     $("#bomSeg").innerHTML = segs.map(([k, l, c]) => `<button data-s="${k}" class="${BOM.seg === k ? "on" : ""}">${l} ${c === null ? "—" : fmtN(c)}</button>`).join("");
   } else $("#bomSeg").innerHTML = "";
@@ -1829,8 +1841,8 @@ function renderBomTable() {
     ${sapMode ? `<td>${esc(r.type)} <span class="t-mu">${L(typeName[r.type] || "")}</span></td>` : ""}
     <td><span class="ell" style="display:inline-block;max-width:240px;vertical-align:bottom" title="${esc(r.who)}">${esc(r.who)}</span></td><td>${esc(r.created)}</td>
     ${sapMode ? `<td>${appr(r)}</td><td>${bom(r)}</td>` : ""}<td>${cfg(r)}</td><td>${mark(r)}</td></tr>`).join("")
-    : `<tr style="cursor:default"><td colspan="${head.length + 1}" class="empty">${BOM.sap && BOM.seg === "scheduled" && !BOM.schedule ? "—" : L("没有符合条件的车")}${BOM.elsewhere ? ` · <a href="#" id="bomElse">${L("其他阶段里有 {n} 条，点这里看全部", {n: BOM.elsewhere})}</a>` : ""}</td></tr>`;
-  $("#bomCount").innerHTML = L("<b>{n}</b> 行 · 已勾选 <b>{m}</b> 台", {n: BOM.sap && BOM.seg === "scheduled" && !BOM.schedule ? "—" : fmtN(rows.length), m: fmtN(BOM.sel.size)})
+    : `<tr style="cursor:default"><td colspan="${head.length + 1}" class="empty">${BOM.sap && scheduleViews.includes(BOM.seg) && !BOM.schedule ? "—" : L("没有符合条件的车")}${BOM.elsewhere ? ` · <a href="#" id="bomElse">${L("其他阶段里有 {n} 条，点这里看全部", {n: BOM.elsewhere})}</a>` : ""}</td></tr>`;
+  $("#bomCount").innerHTML = L("<b>{n}</b> 行 · 已勾选 <b>{m}</b> 台", {n: BOM.sap && scheduleViews.includes(BOM.seg) && !BOM.schedule ? "—" : fmtN(rows.length), m: fmtN(BOM.sel.size)})
     + (rows.length > BOM_MAX_ROWS ? ` · ${L("只显示前 {n} 行，用搜索缩小范围", {n: BOM_MAX_ROWS})}` : "")
     + (rows.length && BOM.elsewhere ? ` · <a href="#" id="bomElse">${L("其他阶段里还有 {n} 条", {n: BOM.elsewhere})}</a>` : "")
     + (BOM.missing.length ? ` · <span class="t-red">${L("没找到：{x}", {x: esc(BOM.missing.slice(0, 8).join(", ")) + (BOM.missing.length > 8 ? "…" : "")})}</span>` : "");
