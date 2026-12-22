@@ -74,6 +74,18 @@ Orderdesk（regent-orderdesk）每天从 `/commerce/index` 导入订单，替代
 
 没跑 `sap_orders_sync.py` 时页面也能用：列表改成 Commerce 里的车辆，只是看不到审批和 BOM 状态。
 
+### SuperBOM 矩阵
+
+从导航栏的「BOM 矩阵」或第 1 步「查看 BOM 矩阵」进入 [独立页面](web/matrix.html)。页面直接读取此浏览器的 SuperBOM 缓存，不需要订单接口。也可以单独载入 .xlsx 或 .xlsm 试算。试算不会写入 SO BOM 缓存、生成记录或 SAP，也不会执行宏。旧缓存缺少标准件与耗材的 Excel 行号，重新载入工作簿即可显示。
+
+- 选择年份和系列。点矩阵列头选车型，按原表行号查看用量。横线表示未计入，0 表示原表数量为零。
+- 勾选 S 短码查看零件，或点「粘贴代码」输入完整 CRM 代码，按输入顺序检查替换和例外。重复输入会重复计入。
+- 「选项判定」列出每行是否计入及 Special 原文。「试算明细」展示合并、追加耗材和排序后的数量来源。CSV 按当前搜索条件导出，包含折叠组的数据。
+- 默认沿用 SO BOM 的系列匹配。选择「按具体车型」时，Special 必须包含完整的年份系列或年份车型条目才算命中。此模式只影响当前试算。
+- [so-bom.js](web/so-bom.js) 供两个页面共用，含内置 CRM Change、解析和生成逻辑。[superbom-file.js](web/superbom-file.js) 负责浏览器读取工作簿。[bom-matrix.js](web/bom-matrix.js) 把计算来源排列成矩阵。[matrix.js](web/matrix.js) 负责交互。
+
+本地运行 `python3 -m http.server 3000 --directory web`，打开 `http://localhost:3000/matrix.html`。从仓库根目录运行 `node --test tests/*.cjs` 检查匹配、替换、合并、缓存兼容性和矩阵导出。
+
 ### 在公司电脑上跑 sap_orders_sync.py
 
 1. 装依赖：`py -m pip install pyodbc google-auth requests`
